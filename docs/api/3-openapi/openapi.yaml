@@ -1,0 +1,188 @@
+openapi: 3.0.0
+info:
+  title: API Sistema de Reservas Intermodular
+  description: API REST para la gestión de reservas de recursos (salas, vehículos).
+  version: 1.0.0
+  contact:
+    name: Tu Nombre Apellido # <--- ¡CAMBIA ESTO!
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Servidor Local
+
+paths:
+  /reservas:
+    get:
+      summary: Listar todas las reservas
+      description: Devuelve una lista de las reservas correspondientes al usuario autenticado.
+      tags:
+        - Reservas
+      responses:
+        '200':
+          description: Lista de reservas obtenida con éxito.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reserva'
+    post:
+      summary: Crear una nueva reserva
+      description: Registra una nueva reserva validando disponibilidad y aforo.
+      tags:
+        - Reservas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaInput'
+      responses:
+        '201':
+          description: Reserva creada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+        '400':
+          description: Datos de entrada inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /reservas/{id}:
+    get:
+      summary: Obtener detalle de una reserva
+      description: Devuelve toda la información de una reserva específica mediante su ID.
+      tags:
+        - Reservas
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID local de la reserva
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detalle de la reserva.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+        '404':
+          description: Reserva no encontrada.
+    delete:
+      summary: Cancelar una reserva
+      description: Elimina o marca como cancelada una reserva existente.
+      tags:
+        - Reservas
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID local de la reserva a cancelar
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Reserva cancelada con éxito (Sin contenido).
+        '404':
+          description: Reserva no encontrada.
+
+components:
+  schemas:
+    Reserva:
+      type: object
+      properties:
+        id_reserva_local:
+          type: integer
+          example: 106
+        id_recurso:
+          type: integer
+          example: 1
+        nombre_recurso:
+          type: string
+          example: "Sala de Reuniones A"
+        id_usuario:
+          type: integer
+          example: 6
+        fecha:
+          type: string
+          format: date
+          example: "2026-05-10"
+        hora_inicio:
+          type: string
+          example: "09:00:00"
+        hora_fin:
+          type: string
+          example: "11:00:00"
+        numero_plazas:
+          type: integer
+          example: 5
+        motivo:
+          type: string
+          example: "Reunión de equipo trimestral"
+        observaciones:
+          type: string
+          example: "Necesitamos proyector"
+        coste:
+          type: number
+          format: float
+          example: 0.00
+
+    ReservaInput:
+      type: object
+      required:
+        - id_recurso
+        - fecha
+        - hora_inicio
+        - hora_fin
+      properties:
+        id_recurso:
+          type: integer
+          description: ID del recurso a reservar.
+          example: 1
+        fecha:
+          type: string
+          format: date
+          description: Fecha deseada para la reserva.
+          example: "2026-05-10"
+        hora_inicio:
+          type: string
+          description: Hora de inicio (HH:MM:SS).
+          example: "09:00:00"
+        hora_fin:
+          type: string
+          description: Hora de finalización (HH:MM:SS).
+          example: "11:00:00"
+        numero_plazas:
+          type: integer
+          description: Cantidad de personas que asistirán.
+          minimum: 1
+          example: 5
+        motivo:
+          type: string
+          maxLength: 255
+          example: "Reunión de equipo trimestral"
+        observaciones:
+          type: string
+          example: "Necesitamos proyector"
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Error de validación en los datos de entrada"
+        detalles:
+          type: array
+          items:
+            type: object
+            properties:
+              campo:
+                type: string
+                example: "hora_fin"
+              mensaje:
+                type: string
+                example: "La hora de fin debe ser posterior a la de inicio"

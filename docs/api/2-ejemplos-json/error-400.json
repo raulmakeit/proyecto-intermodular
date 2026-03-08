@@ -1,0 +1,13 @@
+{
+  "error": "Error de validación en los datos de entrada",
+  "detalles": [
+    {
+      "campo": "hora_fin",
+      "mensaje": "La hora de fin debe ser posterior a la hora de inicio"
+    },
+    {
+      "campo": "numero_plazas",
+      "mensaje": "El recurso no tiene capacidad suficiente (Máximo 10)"
+    }
+  ]
+}
